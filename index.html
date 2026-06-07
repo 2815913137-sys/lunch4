@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>午饭搭子 - 飞书小程序交互原型</title>
+    <meta
+      name="description"
+      content="职场新人寻找午饭搭子的飞书小程序交互原型，包含午餐偏好、餐厅搜寻、搭子匹配、邀约聊天与评价闭环。"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="prototype" aria-label="午饭搭子飞书小程序交互原型">
+      <section class="stage" id="appStage">
+        <div class="food-float burger" aria-hidden="true">🍔</div>
+        <div class="food-float hotdog" aria-hidden="true">🌭</div>
+        <div class="food-float dumpling" aria-hidden="true">🥟</div>
+        <div class="food-float taco" aria-hidden="true">🌮</div>
+        <div class="food-float sandwich" aria-hidden="true">🥪</div>
+        <div class="food-float drumstick" aria-hidden="true">🍗</div>
+
+        <header class="brand-bar">
+          <button class="brand-pill" data-screen="profile">我的午饭人设</button>
+          <div class="flow-state" id="flowState">未选择状态</div>
+        </header>
+
+        <nav class="screen-tabs" aria-label="原型页面切换">
+          <button class="active" data-screen="home">首页</button>
+          <button data-screen="search">搜寻</button>
+          <button data-screen="invite">邀约</button>
+          <button data-screen="chat">聊天</button>
+          <button data-screen="profile">人设</button>
+          <button data-screen="review">评价</button>
+        </nav>
+
+        <section class="screen active home-screen" id="home" aria-label="首页偏好选择">
+          <div class="headline-wrap">
+            <h1>今天想 <span>吃点什么</span><em>？</em></h1>
+            <div class="who-wrap">
+              <div class="brace" aria-hidden="true"></div>
+              <strong>和谁</strong>
+              <label class="switch" aria-label="是否寻找午饭搭子">
+                <input id="buddyToggle" type="checkbox" checked />
+                <span></span>
+              </label>
+            </div>
+          </div>
+
+          <aside class="food-menu" aria-label="食物类型选择">
+            <button data-food="炒菜">炒菜</button>
+            <button data-food="汤粉">汤粉</button>
+            <button data-food="轻食">轻食</button>
+            <button data-food="火锅">火锅</button>
+            <button data-food="美式快餐">美式快餐</button>
+            <button data-food="精致粤菜">精致粤菜</button>
+            <button data-food="东南亚菜">东南亚菜</button>
+            <button data-food="随机一下~">随机一下~</button>
+          </aside>
+
+          <div class="home-actions">
+            <button class="primary-btn" id="startMatch">开始匹配午饭搭子</button>
+            <button class="ghost-btn" data-screen="profile">查看我的午饭人设</button>
+          </div>
+        </section>
+
+        <section class="screen loading-screen" id="loading" aria-label="搜寻加载页">
+          <div class="dot-field" aria-hidden="true"></div>
+          <div class="loading-copy">
+            <h2>正在搜寻一公里内美味午餐</h2>
+            <div class="burger-row" aria-hidden="true"><span>🍔</span><span>🍔</span><span>🍔</span></div>
+          </div>
+        </section>
+
+        <section class="screen search-screen" id="search" aria-label="搜寻页面">
+          <div class="map-area">
+            <div class="map-lines" aria-hidden="true"></div>
+            <div class="range-circle" aria-hidden="true"></div>
+            <button class="map-pin small-pin pin-a" data-restaurant="0"><span></span>胖喵胖喵</button>
+            <button class="map-pin pin-b active" data-restaurant="1"><span></span>潮发牛肉火锅</button>
+            <button class="map-pin small-pin pin-c" data-restaurant="2"><span></span>椰贵贵 贵州酸汤火锅</button>
+            <button class="map-pin small-pin pin-d" data-restaurant="3"><span></span>半善山老火锅</button>
+          </div>
+
+          <div class="restaurant-drawer">
+            <div class="drawer-handle"></div>
+            <div class="category-row">
+              <button class="selected" data-type="牛肉火锅">牛肉<br />火锅</button>
+              <button data-type="四川火锅">四川<br />火锅</button>
+              <button data-type="小小火锅">小小<br />火锅</button>
+              <button data-type="贵州火锅">贵州<br />火锅</button>
+              <button class="mini" id="shuffleRestaurant">换一批</button>
+            </div>
+            <article class="restaurant-detail" id="restaurantDetail"></article>
+          </div>
+
+          <aside class="buddy-match-card" id="buddyCard"></aside>
+        </section>
+
+        <section class="screen invite-screen" id="invite" aria-label="邀约确认页面">
+          <div class="invite-card">
+            <div class="invite-stack"></div>
+            <div class="buddy-profile mini-profile" id="inviteBuddy"></div>
+            <div class="invite-form">
+              <h2>确认午餐邀约</h2>
+              <label>见面时间
+                <select id="timeSelect">
+                  <option>12:00</option>
+                  <option selected>12:15</option>
+                  <option>12:30</option>
+                </select>
+              </label>
+              <label>见面地点
+                <select id="placeSelect">
+                  <option>公司大堂</option>
+                  <option>一楼电梯口</option>
+                  <option>餐厅门口</option>
+                </select>
+              </label>
+              <label>邀请语
+                <textarea id="inviteText" rows="3">今天也想吃这家，一起拼个午饭吗？</textarea>
+              </label>
+              <div class="invite-actions">
+                <button class="outline-btn" id="rejectInvite">换一位</button>
+                <button class="primary-btn" id="acceptInvite">发起邀约</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen chat-screen" id="chat" aria-label="聊天页面">
+          <div class="chat-buddy-card" id="chatBuddyCard"></div>
+          <div class="success-pill">邀约成功 ✓</div>
+          <p class="chat-tip">和你的午饭搭子聊聊吧！</p>
+          <div class="chat-thread" id="chatThread">
+            <div class="bubble other">有什么想吃的午餐吗</div>
+            <div class="bubble mine card-bubble" id="restaurantMessage"></div>
+          </div>
+          <div class="chat-toolbar">
+            <button id="sendCurrentRestaurant">发送给搭子</button>
+            <button id="sendSavedRestaurant">发收藏店铺</button>
+            <button id="meetNow">确认碰头</button>
+          </div>
+          <div class="chat-input">
+            <input id="chatInput" aria-label="聊天输入" placeholder="输入想说的话" />
+            <button id="sendMessage">➤</button>
+            <button class="plus">＋</button>
+          </div>
+        </section>
+
+        <section class="screen profile-screen" id="profile" aria-label="午饭人设页面">
+          <div class="profile-main">
+            <div class="avatar-illus" aria-hidden="true">
+              <div class="hair"></div><div class="face"></div><div class="body"></div>
+            </div>
+            <div>
+              <h2>我的午饭人设</h2>
+              <p><b>昵称：</b>哔哔</p>
+              <p><b>入职公司：</b>xx设计</p>
+              <p><b>职业：</b>市场经理</p>
+              <p><b>年龄：</b>23</p>
+              <p><b>个人技能树：</b>Excel数据分析，探店不踩雷</p>
+              <p><b>想聊点什么：</b>个人职业规划，兴趣爱好</p>
+              <p><b>口味偏好：</b></p>
+              <div class="tag-list">
+                <span>#火锅</span><span>#清淡</span><span>#粤菜</span><span>#偶尔麻辣</span>
+              </div>
+            </div>
+          </div>
+          <div class="saved-section">
+            <h2>我收藏的午餐店铺</h2>
+            <div class="saved-list" id="savedList"></div>
+          </div>
+        </section>
+
+        <section class="screen review-screen" id="review" aria-label="午餐评价页面">
+          <div class="review-card">
+            <h2>午餐结束，给搭子留个评价</h2>
+            <div class="ratings">
+              <button class="selected">准时</button>
+              <button class="selected">好沟通</button>
+              <button>口味合拍</button>
+              <button>聊天舒服</button>
+            </div>
+            <textarea rows="4">这次节奏刚好，下次可以再一起试试附近的新店。</textarea>
+            <label class="check-line"><input type="checkbox" checked /> 愿意再次匹配</label>
+            <label class="check-line"><input type="checkbox" checked /> 双方同意时交换飞书联系方式</label>
+            <button class="primary-btn" id="finishReview">完成评价</button>
+            <p class="done-text" id="doneText">评价将用于优化下一次餐厅和搭子推荐。</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
